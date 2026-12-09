@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PoApproval.Api/PoApproval.Api.csproj" />
+    <Project Path="src/PoApproval.Domain/PoApproval.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PoApproval.IntegrationTests/PoApproval.IntegrationTests.csproj" />
+    <Project Path="tests/PoApproval.UnitTests/PoApproval.UnitTests.csproj" />
+  </Folder>
+</Solution>
