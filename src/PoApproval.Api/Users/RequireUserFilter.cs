@@ -16,6 +16,9 @@ public sealed class RequireUserFilter(
 {
     public const string HeaderName = "X-User-Id";
 
+    // Lower than ModelStateInvalidFilter (-2000), so the 401 check beats model validation (400).
+    public const int Order = -3000;
+
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         var header = context.HttpContext.Request.Headers[HeaderName];

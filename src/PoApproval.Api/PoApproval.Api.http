@@ -1,6 +1,79 @@
 @PoApproval.Api_HostAddress = http://localhost:5021
 
-GET {{PoApproval.Api_HostAddress}}/weatherforecast/
+# Seeded users (fake): 1 = Alice (Requester), 2 = Mark (Manager), 3 = Fiona (Finance)
+# Run the requests top to bottom on fresh seed data (delete po-approval.db to reset).
+
+### List all POs
+GET {{PoApproval.Api_HostAddress}}/api/purchase-orders
+X-User-Id: 1
 Accept: application/json
+
+### Get one PO with its history
+GET {{PoApproval.Api_HostAddress}}/api/purchase-orders/3
+X-User-Id: 1
+Accept: application/json
+
+### Mark approves PO-1001 (1,200.00) -> 200 Approved
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/1/approve
+X-User-Id: 2
+Content-Type: application/json
+
+{ "comment": "Looks good" }
+
+### Mark approves PO-1002 (5,000.00) -> 200 ManagerApproved
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/2/approve
+X-User-Id: 2
+Content-Type: application/json
+
+{ "comment": null }
+
+### Fiona rejects PO-1002 with a blank comment -> 400 (comment required)
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/2/reject
+X-User-Id: 3
+Content-Type: application/json
+
+{ "comment": "" }
+
+### Fiona rejects PO-1002 with a comment -> 200 Rejected
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/2/reject
+X-User-Id: 3
+Content-Type: application/json
+
+{ "comment": "Over budget" }
+
+### Fiona approves PO-1003 (ManagerApproved) -> 200 Approved
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/3/approve
+X-User-Id: 3
+Content-Type: application/json
+
+{ }
+
+### Mark approves PO-1004 (Approved, final) -> 409
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/4/approve
+X-User-Id: 2
+Content-Type: application/json
+
+{ }
+
+### Mark rejects his own PO-1006 -> 403
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/6/reject
+X-User-Id: 2
+Content-Type: application/json
+
+{ "comment": "Not needed" }
+
+### Alice (Requester) approves PO-1006 -> 403
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/6/approve
+X-User-Id: 1
+Content-Type: application/json
+
+{ }
+
+### Unknown user -> 401
+POST {{PoApproval.Api_HostAddress}}/api/purchase-orders/1/approve
+X-User-Id: 999
+Content-Type: application/json
+
+{ }
 
 ###

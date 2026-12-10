@@ -11,7 +11,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<CurrentUser>();
 
 builder.Services
-    .AddControllers(options => options.Filters.Add<RequireUserFilter>())
+    // Rule 14 (401 first): RequireUserFilter must run before [ApiController]'s ModelStateInvalidFilter
+    // (Order -2000), so an unknown user with a malformed body gets 401, not 400.
+    .AddControllers(options => options.Filters.Add<RequireUserFilter>(RequireUserFilter.Order))
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // All errors (including unhandled exceptions and unmatched routes) are returned as ProblemDetails.
