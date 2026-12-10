@@ -133,6 +133,7 @@ Error codes, checked in this order (first match wins):
 - Approve_WrongStatus_Returns409
 - Approve_UnknownId_Returns404
 - Approve_UnknownUser_Returns401
+- Approve_UnknownUserWithInvalidBody_Returns401 (unknown user plus malformed JSON body: 401, not 400, per rule 14)
 - Approve_CommentOver500Chars_Returns400
 - Approve_BlankComment_Returns200AndStoresNullComment
 - Reject_WithComment_Returns200RejectedAndSavesHistory
@@ -141,6 +142,7 @@ Error codes, checked in this order (first match wins):
 - Reject_FinanceOwnPo_Returns403 (Fiona, PO-1007)
 - Reject_RequesterMissingComment_Returns403
 - Reject_FinanceSubmitted_Returns409
+- Reject_UnknownId_Returns404
 - Reject_FinalStatus_Returns409
 
 Integration tests use a fresh SQLite database per test (no shared state between tests).
