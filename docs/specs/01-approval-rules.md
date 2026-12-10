@@ -61,6 +61,8 @@ All errors are ProblemDetails. Every request needs a valid `X-User-Id`.
 PO fields: `id, number, description, amount, status, requesterId, requesterName, createdAt`.
 History fields: `userId, userName, role, decision, comment, decidedAt`.
 
+`status`, `role` and `decision` are returned as strings (e.g. `"Rejected"`), not numbers.
+
 Error codes, checked in this order (first match wins):
 1. 401 – header missing, not a number, or unknown user
 2. 404 – PO id does not exist
@@ -117,6 +119,7 @@ Error codes, checked in this order (first match wins):
 - GetList_ValidUser_Returns200WithSevenSeededPos
 - GetList_MissingUserHeader_Returns401
 - GetList_UnknownUser_Returns401
+- GetList_NonNumericUserHeader_Returns401
 - GetById_ExistingPo_Returns200WithHistory
 - GetById_UnknownId_Returns404
 
