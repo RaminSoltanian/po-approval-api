@@ -36,7 +36,7 @@ Seeded history (fake data):
 3. Manager approval of a PO with amount ≥ 5,000.00 sets status to `ManagerApproved` (exactly 5,000.00 counts as ≥).
 4. Only Finance may approve a `ManagerApproved` PO; it becomes `Approved`.
 5. Reject works like approve: a Manager may reject only `Submitted` POs and Finance only `ManagerApproved` POs. Reject sets status to `Rejected`. Finance acting on a `Submitted` PO, or a Manager on a `ManagerApproved` PO, is a wrong-status error (409) for both approve and reject.
-6. Reject requires a comment; null, empty or whitespace-only is invalid. Approve comment is optional.
+6. Reject requires a comment; null, empty or whitespace-only is invalid. Approve comment is optional. A blank or whitespace-only approve comment is treated as no comment and stored as null.
 7. Any comment (approve or reject) may be at most 500 characters; longer is invalid.
 8. Nobody may approve or reject a PO where they are the requester (403), for Manager and Finance alike.
 9. `Approved` and `Rejected` are final: no further approve or reject.
@@ -95,8 +95,10 @@ Error codes, checked in this order (first match wins):
 - Approve_Requester_FailsForbidden
 - Approve_ManagerOwnPo_FailsForbidden
 - Approve_FinanceOwnPo_FailsForbidden
-- Approve_FinalStatus_FailsWrongStatus (Approved and Rejected)
+- Approve_FinalStatus_FailsWrongStatus (Approved and Rejected; runs for both Mark and Fiona)
+- Approve_OwnPoFinalStatus_FailsForbidden (403 beats 409)
 - Approve_NoComment_Succeeds
+- Approve_BlankComment_Succeeds ("", "   ")
 - Approve_CommentExactly500Chars_Succeeds
 - Approve_CommentOver500Chars_FailsValidation
 - Reject_ManagerSubmittedWithComment_ReturnsRejected
@@ -109,7 +111,7 @@ Error codes, checked in this order (first match wins):
 - Reject_ManagerOwnPo_FailsForbidden
 - Reject_FinanceOwnPo_FailsForbidden
 - Reject_RequesterBlankComment_FailsForbidden (403 beats 400)
-- Reject_FinalStatus_FailsWrongStatus
+- Reject_FinalStatus_FailsWrongStatus (Approved and Rejected; runs for both Mark and Fiona)
 
 **Task 2 – Data and GET endpoints (integration)**
 - GetList_ValidUser_Returns200WithSevenSeededPos
@@ -129,6 +131,7 @@ Error codes, checked in this order (first match wins):
 - Approve_UnknownId_Returns404
 - Approve_UnknownUser_Returns401
 - Approve_CommentOver500Chars_Returns400
+- Approve_BlankComment_Returns200AndStoresNullComment
 - Reject_WithComment_Returns200RejectedAndSavesHistory
 - Reject_MissingComment_Returns400AndNoHistory
 - Reject_ManagerOwnPo_Returns403 (Mark, PO-1006)
