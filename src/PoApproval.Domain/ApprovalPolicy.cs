@@ -11,16 +11,18 @@ public static class ApprovalPolicy
         if (failure is not null)
             return failure;
 
-        // Rule 6: a blank approve comment is treated as no comment.
-        if (!string.IsNullOrWhiteSpace(comment) && comment.Length > MaxCommentLength)
+        // Rule 6: a blank approve comment is treated as no comment and stored as null.
+        var commentToStore = string.IsNullOrWhiteSpace(comment) ? null : comment;
+
+        if (commentToStore is not null && commentToStore.Length > MaxCommentLength)
             return ApprovalResult.Failure(ApprovalErrorKind.Validation, CommentTooLongMessage);
 
         if (user.Role == Role.Finance)
-            return ApprovalResult.Success(PurchaseOrderStatus.Approved);
+            return ApprovalResult.Success(PurchaseOrderStatus.Approved, commentToStore);
 
         return purchaseOrder.Amount >= FinanceThreshold
-            ? ApprovalResult.Success(PurchaseOrderStatus.ManagerApproved)
-            : ApprovalResult.Success(PurchaseOrderStatus.Approved);
+            ? ApprovalResult.Success(PurchaseOrderStatus.ManagerApproved, commentToStore)
+            : ApprovalResult.Success(PurchaseOrderStatus.Approved, commentToStore);
     }
 
     public static ApprovalResult Reject(User user, PurchaseOrder purchaseOrder, string? comment)
@@ -35,7 +37,7 @@ public static class ApprovalPolicy
         if (comment.Length > MaxCommentLength)
             return ApprovalResult.Failure(ApprovalErrorKind.Validation, CommentTooLongMessage);
 
-        return ApprovalResult.Success(PurchaseOrderStatus.Rejected);
+        return ApprovalResult.Success(PurchaseOrderStatus.Rejected, comment);
     }
 
     private static readonly string CommentTooLongMessage =

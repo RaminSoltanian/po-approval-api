@@ -2,10 +2,11 @@ namespace PoApproval.Domain;
 
 public sealed class ApprovalResult
 {
-    private ApprovalResult(bool isSuccess, PurchaseOrderStatus? newStatus, ApprovalErrorKind? error, string? message)
+    private ApprovalResult(bool isSuccess, PurchaseOrderStatus? newStatus, string? comment, ApprovalErrorKind? error, string? message)
     {
         IsSuccess = isSuccess;
         NewStatus = newStatus;
+        Comment = comment;
         Error = error;
         Message = message;
     }
@@ -15,12 +16,12 @@ public sealed class ApprovalResult
     public ApprovalErrorKind? Error { get; }
     public string? Message { get; }
 
-    // The comment to store on success. Always null for now; ApprovalPolicy will set it (spec rule 16).
-    public string? Comment => null;
+    // The comment to store on success (spec rule 16). Null on failure.
+    public string? Comment { get; }
 
-    public static ApprovalResult Success(PurchaseOrderStatus newStatus) =>
-        new(true, newStatus, null, null);
+    public static ApprovalResult Success(PurchaseOrderStatus newStatus, string? comment) =>
+        new(true, newStatus, comment, null, null);
 
     public static ApprovalResult Failure(ApprovalErrorKind error, string message) =>
-        new(false, null, error, message);
+        new(false, null, null, error, message);
 }
