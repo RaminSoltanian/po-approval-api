@@ -15,6 +15,9 @@ public sealed class ApprovalResult
     public ApprovalErrorKind? Error { get; }
     public string? Message { get; }
 
+    // The comment to store on success. Always null for now; ApprovalPolicy will set it (spec rule 16).
+    public string? Comment => null;
+
     public static ApprovalResult Success(PurchaseOrderStatus newStatus) =>
         new(true, newStatus, null, null);
 

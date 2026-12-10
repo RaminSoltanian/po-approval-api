@@ -46,7 +46,7 @@ Seeded history (fake data):
 13. A failed approve or reject changes nothing: no status change, no history entry.
 14. Errors are checked in this order and the first match wins: 401 → 404 → 403 → 409 → 400. Example: Alice (Requester) rejecting with no comment gets 403.
 15. All rules live in `ApprovalPolicy` (Domain); controllers only call it and map results to HTTP.
-16. `ApprovalPolicy` returns a result: either success with the new status, or a failure with an error kind (`Forbidden`, `WrongStatus`, `Validation`) and a message. It does not throw exceptions for rule failures. Controllers map `Forbidden` → 403, `WrongStatus` → 409, `Validation` → 400.
+16. `ApprovalPolicy` returns a result: either success with the new status and the comment to store, or a failure with an error kind (`Forbidden`, `WrongStatus`, `Validation`) and a message. For approve, a blank or whitespace-only comment is returned as null; otherwise the comment is returned unchanged. For reject, the comment is returned unchanged. It does not throw exceptions for rule failures. Controllers map `Forbidden` → 403, `WrongStatus` → 409, `Validation` → 400.
 
 ## 4. API
 All errors are ProblemDetails. Every request needs a valid `X-User-Id`.

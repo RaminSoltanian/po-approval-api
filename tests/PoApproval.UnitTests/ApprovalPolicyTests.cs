@@ -155,14 +155,18 @@ public class ApprovalPolicyTests
         var result = ApprovalPolicy.Approve(Mark, Po(1200.00m, PurchaseOrderStatus.Submitted), comment);
 
         AssertSuccess(result, PurchaseOrderStatus.Approved);
+        Assert.Null(result.Comment);
     }
 
     [Fact]
     public void Approve_CommentExactly500Chars_Succeeds()
     {
-        var result = ApprovalPolicy.Approve(Mark, Po(1200.00m, PurchaseOrderStatus.Submitted), new string('a', 500));
+        var comment = new string('a', 500);
+
+        var result = ApprovalPolicy.Approve(Mark, Po(1200.00m, PurchaseOrderStatus.Submitted), comment);
 
         AssertSuccess(result, PurchaseOrderStatus.Approved);
+        Assert.Equal(comment, result.Comment);
     }
 
     [Fact]
@@ -181,6 +185,7 @@ public class ApprovalPolicyTests
         var result = ApprovalPolicy.Reject(Mark, Po(1200.00m, PurchaseOrderStatus.Submitted), "Over budget");
 
         AssertSuccess(result, PurchaseOrderStatus.Rejected);
+        Assert.Equal("Over budget", result.Comment);
     }
 
     [Fact]
