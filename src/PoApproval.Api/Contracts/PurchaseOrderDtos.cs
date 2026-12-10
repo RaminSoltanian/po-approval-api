@@ -31,3 +31,7 @@ public sealed record ApprovalHistoryEntryDto(
     Decision Decision,
     string? Comment,
     DateTime DecidedAt);
+
+// Request body for approve and reject. The comment is optional for approve and required for reject
+// (checked by ApprovalPolicy, not here).
+public sealed record DecisionRequest(string? Comment);

@@ -165,6 +165,22 @@ public class PurchaseOrdersApproveRejectTests : IDisposable
     }
 
     [Fact]
+    public async Task Approve_ManagerMalformedBody_Returns400()
+    {
+        // Rule 14: a malformed body is 400, checked right after 401 and before 404/403/409.
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/purchase-orders/1/approve")
+        {
+            Content = new StringContent("{ \"comment\": ", Encoding.UTF8, "application/json")
+        };
+        request.Headers.Add(UserHeader, MarkId);
+
+        var response = await _client.SendAsync(request);
+
+        await AssertProblemDetails(response, HttpStatusCode.BadRequest);
+        await AssertUnchanged(1, "Submitted", historyCount: 0);
+    }
+
+    [Fact]
     public async Task Approve_CommentOver500Chars_Returns400()
     {
         var response = await Approve(1, MarkId, new string('x', 501));

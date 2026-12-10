@@ -44,7 +44,7 @@ Seeded history (fake data):
 11. All roles can view all POs.
 12. Every successful approve or reject adds one history entry: user, role at time of decision, decision (`Approved`/`Rejected`), comment (optional on approve), date (UTC).
 13. A failed approve or reject changes nothing: no status change, no history entry.
-14. Errors are checked in this order and the first match wins: 401 → 404 → 403 → 409 → 400. Example: Alice (Requester) rejecting with no comment gets 403.
+14. Errors are checked in this order and the first match wins: 401 → 400 (malformed request body) → 404 → 403 → 409 → 400 (comment rules). Example: Alice (Requester) rejecting with no comment gets 403. A malformed request body (invalid JSON) returns 400 right after the 401 check, before 404/403/409.
 15. All rules live in `ApprovalPolicy` (Domain); controllers only call it and map results to HTTP.
 16. `ApprovalPolicy` returns a result: either success with the new status and the comment to store, or a failure with an error kind (`Forbidden`, `WrongStatus`, `Validation`) and a message. For approve, a blank or whitespace-only comment is returned as null; otherwise the comment is returned unchanged. For reject, the comment is returned unchanged. It does not throw exceptions for rule failures. Controllers map `Forbidden` → 403, `WrongStatus` → 409, `Validation` → 400.
 
@@ -65,10 +65,11 @@ History fields: `userId, userName, role, decision, comment, decidedAt`.
 
 Error codes, checked in this order (first match wins):
 1. 401 – header missing, not a number, or unknown user
-2. 404 – PO id does not exist
-3. 403 – role cannot approve/reject (Requester), or user is the PO's requester
-4. 409 – PO status does not allow this action for the user's role (incl. final statuses)
-5. 400 – reject comment missing/blank, or any comment over 500 characters
+2. 400 – malformed request body (invalid JSON)
+3. 404 – PO id does not exist
+4. 403 – role cannot approve/reject (Requester), or user is the PO's requester
+5. 409 – PO status does not allow this action for the user's role (incl. final statuses)
+6. 400 – reject comment missing/blank, or any comment over 500 characters
 
 ## 5. Acceptance criteria
 - **Given** Mark, **when** he approves PO-1001 (1,200), **then** status is `Approved` and history has 1 entry by Mark.
@@ -134,6 +135,7 @@ Error codes, checked in this order (first match wins):
 - Approve_UnknownId_Returns404
 - Approve_UnknownUser_Returns401
 - Approve_UnknownUserWithInvalidBody_Returns401 (unknown user plus malformed JSON body: 401, not 400, per rule 14)
+- Approve_ManagerMalformedBody_Returns400 (Mark, PO-1001, malformed JSON body: 400 ProblemDetails, status unchanged)
 - Approve_CommentOver500Chars_Returns400
 - Approve_BlankComment_Returns200AndStoresNullComment
 - Reject_WithComment_Returns200RejectedAndSavesHistory
