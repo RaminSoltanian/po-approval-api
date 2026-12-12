@@ -2,7 +2,7 @@ using PoApproval.Domain;
 
 namespace PoApproval.Api.Contracts;
 
-// Enums are serialized as strings (configured in Program.cs).
+// Response shapes from spec 01, section 4. Enums are serialized as strings.
 public sealed record PurchaseOrderDto(
     int Id,
     string Number,
@@ -32,5 +32,6 @@ public sealed record ApprovalHistoryEntryDto(
     string? Comment,
     DateTime DecidedAt);
 
-// No [Required] on Comment: it's optional for approve, and ApprovalPolicy checks it for reject.
+// Request body for approve and reject. The comment is optional for approve and required for reject
+// (checked by ApprovalPolicy, not here).
 public sealed record DecisionRequest(string? Comment);
