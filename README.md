@@ -149,6 +149,11 @@ Real issues are logged in [docs/AI-NOTES.md](docs/AI-NOTES.md). For example:
 - The user check ran after ASP.NET body validation, so an unknown user could get 400 instead of 401. Found in my review, then fixed with a failing test first.
 - The spec didn't say how to handle malformed request bodies. Found by `/review-change`. I decided the rule and documented it with a test.
 
+## Changes
+
+### 2026-12-12 – OpenAPI contract lists error responses ([PR #6](https://github.com/RaminSoltanian/po-approval-api/pull/6))
+The contract listed only 200 for every endpoint, so the UI couldn't generate types for errors. I added the error codes to spec §4, wrote a failing contract test, then added `ProducesResponseType` attributes (no behaviour change). The review caught an out-of-scope comment cleanup, which I reverted.
+
 ## Known limitations
 
 - `X-User-Id` is a demo shortcut, not real authentication.
