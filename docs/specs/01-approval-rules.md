@@ -50,13 +50,14 @@ Seeded history (fake data):
 
 ## 4. API
 All errors are ProblemDetails. Every request needs a valid `X-User-Id`.
+The OpenAPI document (`/openapi/v1.json`) lists every response in the table below for each endpoint, no more and no fewer.
 
-| Method | Route | Body | Success |
-|---|---|---|---|
-| GET | `/api/purchase-orders` | – | 200, all POs for every role (no history), ordered by Id |
-| GET | `/api/purchase-orders/{id}` | – | 200, PO with `history[]` ordered by date |
-| POST | `/api/purchase-orders/{id}/approve` | `{ "comment": "optional" }` | 200, updated PO with history |
-| POST | `/api/purchase-orders/{id}/reject` | `{ "comment": "required" }` | 200, updated PO with history |
+| Method | Route | Body | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/purchase-orders` | – | 200, all POs for every role (no history), ordered by Id | 401 |
+| GET | `/api/purchase-orders/{id}` | – | 200, PO with `history[]` ordered by date | 401, 404 |
+| POST | `/api/purchase-orders/{id}/approve` | `{ "comment": "optional" }` | 200, updated PO with history | 400, 401, 403, 404, 409 |
+| POST | `/api/purchase-orders/{id}/reject` | `{ "comment": "required" }` | 200, updated PO with history | 400, 401, 403, 404, 409 |
 
 PO fields: `id, number, description, amount, status, requesterId, requesterName, createdAt`.
 History fields: `userId, userName, role, decision, comment, decidedAt`.
@@ -147,12 +148,17 @@ Error codes, checked in this order (first match wins):
 - Reject_UnknownId_Returns404
 - Reject_FinalStatus_Returns409
 
+**Task 4 – OpenAPI contract (integration)**
+- GetOpenApiDocument_Endpoint_ListsExactlySpecResponseCodes (one row per endpoint in §4: exactly the Success and Errors codes, no more and no fewer)
+- GetOpenApiDocument_ErrorResponses_UseProblemJsonContentType (one row per endpoint in §4: every error code uses only application/problem+json)
+
 Integration tests use a fresh SQLite database per test (no shared state between tests).
 
 ## 7. Tasks
 1. **ApprovalPolicy** – Domain entities (User, PurchaseOrder, ApprovalHistoryEntry, Role/Status/Decision enums) and `ApprovalPolicy` with Task 1 unit tests.
 2. **Data + GET** – EF Core SQLite DbContext, seed data above, `X-User-Id` user lookup, GET list and GET by id (AsNoTracking), Task 2 integration tests.
 3. **Approve + reject** – POST endpoints calling `ApprovalPolicy`, saving status and history in one SaveChanges, Task 3 integration tests, update `.http` file.
+4. **OpenAPI contract** – `ProducesResponseType` attributes on `PurchaseOrdersController` so `/openapi/v1.json` lists the §4 responses; response metadata only, no behaviour change; Task 4 integration tests.
 
 ## 8. Out of scope
 Creating or editing POs, UI, real authentication, paging/filtering/sorting, multi-currency, notifications, concurrent approvals.

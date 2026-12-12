@@ -8,10 +8,13 @@ using PoApproval.Domain;
 
 namespace PoApproval.Api.Controllers;
 
-// X-User-Id is checked by RequireUserFilter before these actions run (401 first).
-// Business rules live in ApprovalPolicy; this controller only calls it and maps results to HTTP.
+// Business rules live in ApprovalPolicy (rule 15); this controller only calls it and maps results to HTTP.
+// 401 comes from RequireUserFilter, which runs before every action.
+// Declaring any response type turns off the inferred 200, so 200 is declared too.
 [ApiController]
 [Route("api/purchase-orders")]
+[ProducesResponseType(StatusCodes.Status200OK)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
 public class PurchaseOrdersController(AppDbContext db, CurrentUser currentUser) : ControllerBase
 {
     [HttpGet]
@@ -25,6 +28,7 @@ public class PurchaseOrdersController(AppDbContext db, CurrentUser currentUser) 
             .ToListAsync();
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<PurchaseOrderDetailsDto>> GetById(int id)
     {
         var po = await LoadDetails(id);
@@ -32,11 +36,19 @@ public class PurchaseOrdersController(AppDbContext db, CurrentUser currentUser) 
     }
 
     [HttpPost("{id:int}/approve")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public Task<ActionResult<PurchaseOrderDetailsDto>> Approve(
         int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DecisionRequest? request) =>
         Decide(id, request?.Comment, Decision.Approved, ApprovalPolicy.Approve);
 
     [HttpPost("{id:int}/reject")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public Task<ActionResult<PurchaseOrderDetailsDto>> Reject(
         int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DecisionRequest? request) =>
         Decide(id, request?.Comment, Decision.Rejected, ApprovalPolicy.Reject);
