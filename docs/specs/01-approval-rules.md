@@ -148,6 +148,10 @@ Error codes, checked in this order (first match wins):
 - Reject_UnknownId_Returns404
 - Reject_FinalStatus_Returns409
 
+**Task 4 – OpenAPI contract (integration)**
+- GetOpenApiDocument_Endpoint_ListsExactlySpecResponseCodes (one row per endpoint in §4: exactly the Success and Errors codes, no more and no fewer)
+- GetOpenApiDocument_ErrorResponses_UseProblemJsonContentType (one row per endpoint in §4: every error code uses only application/problem+json)
+
 Integration tests use a fresh SQLite database per test (no shared state between tests).
 
 ## 7. Tasks
