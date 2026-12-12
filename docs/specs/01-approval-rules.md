@@ -50,13 +50,14 @@ Seeded history (fake data):
 
 ## 4. API
 All errors are ProblemDetails. Every request needs a valid `X-User-Id`.
+The OpenAPI document (`/openapi/v1.json`) lists every response in the table below for each endpoint, no more and no fewer.
 
-| Method | Route | Body | Success |
-|---|---|---|---|
-| GET | `/api/purchase-orders` | – | 200, all POs for every role (no history), ordered by Id |
-| GET | `/api/purchase-orders/{id}` | – | 200, PO with `history[]` ordered by date |
-| POST | `/api/purchase-orders/{id}/approve` | `{ "comment": "optional" }` | 200, updated PO with history |
-| POST | `/api/purchase-orders/{id}/reject` | `{ "comment": "required" }` | 200, updated PO with history |
+| Method | Route | Body | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/purchase-orders` | – | 200, all POs for every role (no history), ordered by Id | 401 |
+| GET | `/api/purchase-orders/{id}` | – | 200, PO with `history[]` ordered by date | 401, 404 |
+| POST | `/api/purchase-orders/{id}/approve` | `{ "comment": "optional" }` | 200, updated PO with history | 400, 401, 403, 404, 409 |
+| POST | `/api/purchase-orders/{id}/reject` | `{ "comment": "required" }` | 200, updated PO with history | 400, 401, 403, 404, 409 |
 
 PO fields: `id, number, description, amount, status, requesterId, requesterName, createdAt`.
 History fields: `userId, userName, role, decision, comment, decidedAt`.
