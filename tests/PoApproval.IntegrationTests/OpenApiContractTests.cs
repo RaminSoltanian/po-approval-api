@@ -22,7 +22,7 @@ public class OpenApiContractTests : IDisposable
         _factory.Dispose();
     }
 
-    // One row per row of the spec 4 table: Success code + Errors column.
+    // One row per row of the spec §4 table: Success code + Errors column.
     [Theory]
     [InlineData("get", "/api/purchase-orders", new[] { "200", "401" })]
     [InlineData("get", "/api/purchase-orders/{id}", new[] { "200", "401", "404" })]
@@ -42,7 +42,7 @@ public class OpenApiContractTests : IDisposable
         Assert.Equal(expectedCodes.Order(StringComparer.Ordinal), actualCodes);
     }
 
-    // One row per row of the spec 4 table: Errors column only.
+    // One row per row of the spec §4 table: Errors column only.
     // "All errors are ProblemDetails", so each error response must declare application/problem+json and nothing else.
     [Theory]
     [InlineData("get", "/api/purchase-orders", new[] { "401" })]

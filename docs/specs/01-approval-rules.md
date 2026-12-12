@@ -158,6 +158,7 @@ Integration tests use a fresh SQLite database per test (no shared state between 
 1. **ApprovalPolicy** – Domain entities (User, PurchaseOrder, ApprovalHistoryEntry, Role/Status/Decision enums) and `ApprovalPolicy` with Task 1 unit tests.
 2. **Data + GET** – EF Core SQLite DbContext, seed data above, `X-User-Id` user lookup, GET list and GET by id (AsNoTracking), Task 2 integration tests.
 3. **Approve + reject** – POST endpoints calling `ApprovalPolicy`, saving status and history in one SaveChanges, Task 3 integration tests, update `.http` file.
+4. **OpenAPI contract** – `ProducesResponseType` attributes on `PurchaseOrdersController` so `/openapi/v1.json` lists the §4 responses; response metadata only, no behaviour change; Task 4 integration tests.
 
 ## 8. Out of scope
 Creating or editing POs, UI, real authentication, paging/filtering/sorting, multi-currency, notifications, concurrent approvals.

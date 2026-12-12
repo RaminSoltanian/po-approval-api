@@ -8,6 +8,7 @@ using PoApproval.Domain;
 
 namespace PoApproval.Api.Controllers;
 
+// Business rules live in ApprovalPolicy (rule 15); this controller only calls it and maps results to HTTP.
 // 401 comes from RequireUserFilter, which runs before every action.
 // Declaring any response type turns off the inferred 200, so 200 is declared too.
 [ApiController]
